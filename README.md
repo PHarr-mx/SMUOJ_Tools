@@ -12,7 +12,7 @@ SMUOJ (西南民族大学 在线评测系统) 工具集
 ### 1. 克隆项目
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/PHarr-mx/SMUOJ_Tools
 cd smuoj_tools
 ```
 
