@@ -1,0 +1,6 @@
+contest_prefix: 2025smupc
+venues:
+- capacity: 5
+  name: bs330
+- capacity: 3
+  name: bs420
