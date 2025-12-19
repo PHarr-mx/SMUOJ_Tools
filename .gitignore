@@ -1,0 +1,10 @@
+resolver/out.txt
+resolver/logs
+resolver/log.txt
+log.txt
+resolver_20251220.zip
+**/.DS_Store
+resolver/cdp/*
+resolver/fix_resolver_v0.py
+resolver/cdp.zip
+resolver/std_cdp/*

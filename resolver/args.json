@@ -1,0 +1,20 @@
+{
+    "raw-event-feed": "data/event-feed.ndjson",
+    "new-event-feed": "cdp/event-feed.ndjson",
+    "raw_org_path": "data/org_photo/",
+    "new_org_path": "cdp/organizations/",
+    "team_photo_path": "data/team_photo/",
+    "random_photo_path": "data/random_photo/",
+    "new_team_photo_path": "cdp/teams/",
+    "raw_contest_photo": "data/contest.png",
+    "contest_photo": "cdp/contest/logo.png",
+    "awards": {
+        "Gold Medalist": 10,
+        "Silver Medalist": 10,
+        "Bronze Medalist": 20
+    },
+    "university": {
+        "abtu": ["IR101（打星）", "Chtholly（打星）"],
+        "cnu":  ["ptlks（打星）", "3103646689（打星）"]
+    }
+}
