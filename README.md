@@ -4,7 +4,7 @@ SMUOJ (西南民族大学 在线评测系统) 工具集
 
 ## 环境要求
 
-- Python 3.13+
+- Python 3.11+（推荐 3.11/3.12）
 - Conda 环境管理工具
 
 ## 安装步骤
@@ -16,24 +16,34 @@ git clone https://github.com/PHarr-mx/SMUOJ_Tools
 cd smuoj_tools
 ```
 
-### 2. 创建 Conda 环境
+### 2. 创建 Conda 环境（按操作系统）
 
-使用项目提供的 environment.yml 文件创建环境：
+项目提供跨平台脚本，默认环境名为 `smuoj_tools`，默认 Python 版本为 3.12，可通过环境变量/参数调整。依赖文件位于 `scripts/requirements.txt`，可通过 `REQ_FILE` 指定其他路径。
 
-```bash
-conda env create -f environment.yml
-```
-激活环境
+- macOS：
+  ```bash
+  bash scripts/setup_macos.sh
+  # 或自定义版本/环境名/依赖文件：
+  # ENV_NAME=smuoj_tools_dev PY_VER=3.12 REQ_FILE=/path/to/requirements.txt bash scripts/setup_macos.sh
+  ```
 
-```bash
-conda activate smuoj_tools_env
-```
+- Ubuntu / 其他 Linux：
+  ```bash
+  bash scripts/setup_ubuntu.sh
+  # 自定义示例：
+  # ENV_NAME=smuoj_tools_dev PY_VER=3.12 REQ_FILE=/path/to/requirements.txt bash scripts/setup_ubuntu.sh
+  ```
 
-验证安装
+- Windows（cmd；可在 PowerShell 中用 `cmd /c` 调用）：
+  ```cmd
+  scripts\setup_windows.bat
+  rem 自定义示例（cmd 一行）：
+  rem set ENV_NAME=smuoj_tools_dev && set PY_VER=3.12 && set REQ_FILE=C:\path\to\requirements.txt && scripts\setup_windows.bat
+  ```
 
 ```bash
 python --version
-# 应显示 Python 3.13.11
+# 应显示 Python 3.12.x（或你指定的 PY_VER）
 ```
 
 如果你已经创建了环境，需要更新环境可以使用
