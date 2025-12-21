@@ -22,6 +22,7 @@ def main():
     new_team_photo_path = args["new_team_photo_path"]
     contest_photo = args["contest_photo"]
     raw_contest_photo = args["raw_contest_photo"]
+    skip = args["skip"]
 
     os.makedirs(os.path.dirname(contest_photo), exist_ok=True)
     shutil.copy(raw_contest_photo, contest_photo)
@@ -60,6 +61,8 @@ def main():
             continue
         if row["type"] == "teams":
             display_name = row["data"]["display_name"]
+            if display_name in skip:
+                continue
             if unofficial_str in display_name:
                 row["data"]["group_ids"] = ["observers"]
                 unofficial.append(row["id"])

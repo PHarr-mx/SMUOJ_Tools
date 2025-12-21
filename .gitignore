@@ -8,3 +8,5 @@ resolver/cdp/*
 resolver/fix_resolver_v0.py
 resolver/cdp.zip
 resolver/std_cdp/*
+resolver/data/contest-6946652dd03365d278287f3f-cdp.zip
+resolver/data/contest-6946652dd03365d278287f3f-cdp/*
