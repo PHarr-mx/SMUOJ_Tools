@@ -1,0 +1,13 @@
+user01@example.com	user01	13800000001	张三	{"group":"2026newbie","studentId":"202630809001","school":"软件工程 2601"}
+user02@example.com	user02	13800000002	李四	{"group":"2026newbie","studentId":"202630809002","school":"人工智能 2603"}
+user03@example.com	user03	13800000003	王五	{"group":"2026newbie","studentId":"202630809003","school":"软件工程 2602"}
+user04@example.com	user04	13800000004	赵六	{"group":"2026newbie","studentId":"202630809004","school":"软件工程 2603"}
+user05@example.com	user05	13800000005	钱七	{"group":"2026newbie","studentId":"202630809005","school":"软件工程 2603"}
+user06@example.com	user06	13800000006	孙八	{"group":"2026newbie","studentId":"202630809006","school":"网络空间安全 2601"}
+user07@example.com	user07	13800000007	周九	{"group":"2026newbie","studentId":"202630809007","school":"人工智能 2601"}
+user08@example.com	user08	13800000008	吴十	{"group":"2026newbie","studentId":"202630809008","school":"物联网工程 2602"}
+user09@example.com	user09	13800000009	郑一	{"group":"2026newbie","studentId":"202630809009","school":"人工智能 2602"}
+user10@example.com	user10	13800000010	冯二	{"group":"2026newbie","studentId":"202630809010","school":"网络空间安全 2602"}
+user11@example.com	user11	13800000011	陈三	{"group":"2026newbie","studentId":"202630809011","school":"物联网工程 2602"}
+user12@example.com	user12	13800000012	褚四	{"group":"2026newbie","studentId":"202630809012","school":"软件工程 2603"}
+user13@example.com	user13	13800000013	卫五	{"group":"2026newbie","studentId":"202630809013","school":"软件工程 2601"}
