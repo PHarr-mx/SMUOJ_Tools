@@ -76,3 +76,70 @@ conda run -n smuoj_tools_env python db_tools/get_all_user.py
 - 脚本会连接到 MongoDB 数据库并获取所有用户数据
 - 将完整用户信息保存到 `all_users.json` 文件中
 - 在控制台显示用户总数和前3个用户的详细信息预览
+
+
+
+
+
+### 批量用户生成工具(generate_contest_users)
+
+**注意：此工具需要在服务器端运行，因为它需要访问服务器上的配置文件。**
+
+#### 功能说明
+
+`generate_contest_users.py` 是为 2025 SMUPC 现场赛 设计的自动化工具，可根据报名表和场地配置文件批量生成一次性 Hydro 用户账号，并输出符合 Hydro 系统要求的用户导入格式。
+主要特性
+📊 智能座位分配：根据场地容量自动分配座位，支持多种分配策略（保持原序、校内优先、校外优先）
+
+🔐 安全随机生成：生成全局唯一的用户名、8位数字邮箱和强密码
+
+📁 多格式输出：生成 Hydro 可导入的 TSV 文件 + 现场座位表 CSV
+
+🏫 校内外区分：自动识别校内外选手，校外选手会标注"（打星）"
+
+✅ 完整验证：包含容量验证、格式检查、唯一性保证等
+
+#### 使用步骤
+
+1. **准备输入文件**
+报名表 (registrations.csv)：
+name,school,student_id,is_internal
+张三,计算机科学与技术2101,20210001,true
+李四,软件工程2102,20210002,true
+王五,成都信息工程大学,,false
+
+场地配置 (venue_config.yaml)：
+contest_prefix: "2025smupc"
+venues:
+  - name: "bs330"
+    capacity: 30
+  - name: "bs420"
+    capacity: 25
+
+2. **运行脚本**：
+
+```bash
+python generate_contest_users/generate_contest_users.py
+```
+
+#### 输出说明
+t
+**** hydro_users.tsv（Hydro导入文件）****
+格式：TSV（Tab分隔），UTF-8编码
+
+列顺序：email、username、password、display_name、user_info
+
+示例：
+
+73829104@2025smupc.com	2025smupc-bs330-01	A3kl9mQ2	张三	{"group":"bs330","studentId":"20210001","school":"计算机科学与技术2101"}
+****seating_plan.csv（现场座位表）****
+格式：CSV，UTF-8编码
+
+列：序号、姓名、学校/班级、场地、座号、类型
+
+用途：打印供现场张贴，方便选手找到座位
+
+其他输出文件
+generation_stats.json：生成统计信息
+
+user_generation.log：运行日志
