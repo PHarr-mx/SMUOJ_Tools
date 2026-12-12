@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>颁奖仪式</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #1a1a1a;
+    --muted: #6b6b6b;
+    --pink: #f6d5d8;
+    --pink-deep: #e8a6ad;
+    --red: #e60012;
+    --blue: #009ee3;
+    --yellow: #ffc800;
+    --green: #00a650;
+    --gold: #d89b2b;
+    --silver: #9aa3ad;
+    --bronze: #b06e33;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", system-ui, sans-serif;
+    color: var(--ink);
+    background: #f2f3f5;
+  }
+
+  button { font-family: inherit; cursor: pointer; }
+
+  /* ============ 输入环节 ============ */
+  #setup {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  .setup-head {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+
+  .setup-head img {
+    width: min(420px, 70vw);
+    display: block;
+    margin: 0 auto 8px;
+  }
+
+  .setup-head h1 {
+    margin: 0;
+    font-size: 30px;
+    letter-spacing: 6px;
+  }
+
+  .setup-head p {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .panel {
+    background: #fff;
+    border-radius: 14px;
+    padding: 24px 28px;
+    box-shadow: 0 8px 28px rgba(0,0,0,.06);
+    margin-bottom: 22px;
+  }
+
+  .panel label.field-title {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .panel input[type="text"] {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 17px;
+    border: 1.5px solid #e3e3e3;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color .15s;
+  }
+
+  .panel input[type="text"]:focus { border-color: var(--pink-deep); }
+
+  .award-card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(0,0,0,.05);
+    padding: 18px 22px;
+    margin-bottom: 14px;
+    border-left: 6px solid var(--gold);
+  }
+
+  .award-card[data-tone="silver"] { border-left-color: var(--silver); }
+  .award-card[data-tone="bronze"] { border-left-color: var(--bronze); }
+  .award-card[data-tone="blue"] { border-left-color: var(--blue); }
+  .award-card[data-tone="pink"] { border-left-color: var(--pink-deep); }
+  .award-card[data-tone="green"] { border-left-color: var(--green); }
+
+  .award-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .award-top input.name {
+    flex: 1;
+    font-size: 18px;
+    font-weight: 700;
+    padding: 8px 12px;
+    border: 1.5px solid #e3e3e3;
+    border-radius: 8px;
+    outline: none;
+  }
+
+  .award-top input.name:focus { border-color: var(--pink-deep); }
+
+  .award-top select {
+    padding: 8px 10px;
+    border: 1.5px solid #e3e3e3;
+    border-radius: 8px;
+    font-size: 14px;
+    background: #fafafa;
+    outline: none;
+  }
+
+  .award-top .remove {
+    border: none;
+    background: #fdecec;
+    color: #c0392b;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+
+  .award-top .remove:hover { background: #f8d7d7; }
+
+  .award-card textarea {
+    width: 100%;
+    min-height: 64px;
+    resize: vertical;
+    padding: 10px 12px;
+    font-size: 15px;
+    line-height: 1.7;
+    border: 1.5px solid #e3e3e3;
+    border-radius: 8px;
+    outline: none;
+    font-family: inherit;
+  }
+
+  .award-card textarea:focus { border-color: var(--pink-deep); }
+
+  .hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  .actions {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    margin-top: 26px;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 14px 34px;
+    font-size: 17px;
+    font-weight: 600;
+    transition: transform .1s, box-shadow .15s;
+  }
+
+  .btn:hover { transform: translateY(-2px); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--red), #ff5a3c);
+    color: #fff;
+    box-shadow: 0 10px 24px rgba(230,0,18,.28);
+  }
+
+  .btn-ghost {
+    background: #fff;
+    color: var(--ink);
+    border: 1.5px solid #dcdcdc;
+  }
+
+  /* ============ 展示环节（1280×720 舞台） ============ */
+  #stage-wrap {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #000;
+    overflow: hidden;
+  }
+
+  #stage {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1280px;
+    height: 720px;
+    transform-origin: center center;
+    background: #fff;
+    overflow: hidden;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .slide.active { display: flex; }
+
+  /* 模板固定装饰：彩虹条 + 校徽 */
+  .chrome-rainbow {
+    position: absolute;
+    left: 0;
+    bottom: 71px;
+    width: 1280px;
+    height: 12px;
+    background: url("assets/rainbow.png") center / 100% 100% no-repeat;
+  }
+
+  .chrome-school {
+    position: absolute;
+    left: 543px;
+    bottom: 6px;
+    width: 203px;
+    height: 65px;
+    object-fit: contain;
+  }
+
+  .chrome-acm {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 270px;
+    height: 86px;
+    object-fit: contain;
+    padding: 4px 10px;
+  }
+
+  .paifang {
+    width: 754px;
+    margin-top: 14px;
+    pointer-events: none;
+  }
+
+  /* —— 封面页 —— */
+  #slide-cover { justify-content: flex-start; }
+
+  #slide-cover .competition {
+    margin-top: 40px;
+    font-size: 66px;
+    font-weight: 800;
+    letter-spacing: 4px;
+    text-align: center;
+    padding: 0 60px;
+    line-height: 1.25;
+  }
+
+  #slide-cover .subtitle {
+    margin-top: 26px;
+    font-size: 34px;
+    letter-spacing: 22px;
+    text-indent: 22px;
+    color: var(--red);
+    font-weight: 700;
+  }
+
+  #slide-cover .date {
+    margin-top: 20px;
+    color: var(--muted);
+    font-size: 18px;
+    letter-spacing: 3px;
+  }
+
+  /* —— 奖项页 —— */
+  .award-slide { padding-top: 118px; }
+
+  .award-slide .award-label {
+    font-size: 26px;
+    letter-spacing: 10px;
+    text-indent: 10px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .award-slide .award-name {
+    margin-top: 14px;
+    font-size: 84px;
+    font-weight: 900;
+    letter-spacing: 6px;
+    line-height: 1.15;
+    text-align: center;
+    padding: 0 80px;
+  }
+
+  .tone-gold   .award-name { color: var(--gold); }
+  .tone-silver .award-name { color: #6d7680; }
+  .tone-bronze .award-name { color: var(--bronze); }
+  .tone-blue   .award-name { color: var(--blue); }
+  .tone-pink   .award-name { color: #d46a78; }
+  .tone-green  .award-name { color: var(--green); }
+
+  .winners {
+    margin-top: 52px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .45em;
+    max-width: 1220px;
+  }
+
+  .wrow {
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: 1.3em;
+  }
+
+  .winner {
+    font-size: inherit;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: 2px;
+    white-space: nowrap;
+  }
+
+  .page-badge {
+    margin-top: 20px;
+    font-size: 20px;
+    color: var(--muted);
+    letter-spacing: 2px;
+  }
+
+  /* 入场动画 */
+  .slide.active .award-label { animation: rise .5s .05s both; }
+  .slide.active .award-name  { animation: rise .55s .2s both; }
+  .slide.active .page-badge  { animation: rise .5s .35s both; }
+  .slide.active .wrow:nth-child(1) { animation: pop .5s .55s both; }
+  .slide.active .wrow:nth-child(2) { animation: pop .5s .85s both; }
+  .slide.active .wrow:nth-child(3) { animation: pop .5s 1.15s both; }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(26px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  @keyframes pop {
+    0%   { opacity: 0; transform: scale(.5); }
+    70%  { transform: scale(1.08); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  /* —— 结束页 —— */
+  #slide-end { justify-content: center; }
+
+  #slide-end .end-title {
+    font-size: 74px;
+    font-weight: 900;
+    letter-spacing: 10px;
+    color: var(--red);
+  }
+
+  #slide-end .end-sub {
+    margin-top: 24px;
+    font-size: 26px;
+    color: var(--muted);
+    letter-spacing: 4px;
+  }
+
+  #confetti {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* 控制条 */
+  #controls {
+    position: absolute;
+    right: 24px;
+    bottom: 96px;
+    display: flex;
+    gap: 10px;
+    opacity: 0;
+    transition: opacity .25s;
+    z-index: 10;
+  }
+
+  #stage-wrap:hover #controls { opacity: 1; }
+
+  #controls button {
+    border: none;
+    border-radius: 8px;
+    width: 44px;
+    height: 44px;
+    font-size: 18px;
+    background: rgba(20,20,20,.55);
+    color: #fff;
+    backdrop-filter: blur(4px);
+  }
+
+  #controls button:hover { background: rgba(20,20,20,.8); }
+
+  #page-indicator {
+    position: absolute;
+    left: 24px;
+    bottom: 96px;
+    font-size: 14px;
+    color: rgba(60,60,60,.7);
+    background: rgba(255,255,255,.7);
+    padding: 4px 12px;
+    border-radius: 999px;
+    opacity: 0;
+    transition: opacity .25s;
+  }
+
+  #stage-wrap:hover #page-indicator { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- ================= 输入环节 ================= -->
+<div id="setup">
+  <div class="setup-head">
+    <img src="assets/paifang.png" alt="">
+    <h1>颁奖仪式配置</h1>
+    <p>填写比赛名称与各个奖项的获奖选手，点击进入颁奖环节（支持全屏演示）</p>
+  </div>
+
+  <div class="panel">
+    <label class="field-title" for="competition-name">比赛名称</label>
+    <input type="text" id="competition-name" placeholder="例如：2026 程序设计竞赛新生赛" value="2026 程序设计竞赛">
+  </div>
+
+  <div class="panel" style="padding-bottom: 8px;">
+    <label class="field-title">奖项与获奖选手</label>
+    <div class="hint" style="margin:0 0 14px;">每位选手占一行，可留空（留空的奖项在颁奖时自动跳过）</div>
+  </div>
+
+  <div id="award-list"></div>
+
+  <div class="actions">
+    <button class="btn btn-ghost" id="add-award">＋ 添加奖项</button>
+    <button class="btn btn-primary" id="start-btn">进入颁奖环节 ▶</button>
+  </div>
+</div>
+
+<!-- ================= 展示环节 ================= -->
+<div id="stage-wrap">
+  <div id="stage">
+    <canvas id="confetti"></canvas>
+    <!-- 幻灯片由 JS 动态生成 -->
+    <div id="slides"></div>
+
+    <div class="chrome-rainbow"></div>
+    <img class="chrome-school" src="assets/school_logo.png" alt="校徽">
+
+    <div id="page-indicator">1 / 1</div>
+    <div id="controls">
+      <button id="prev-btn" title="上一页（←）">‹</button>
+      <button id="next-btn" title="下一页（→ / 空格）">›</button>
+      <button id="exit-btn" title="退出（Esc）">✕</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- 默认奖项 ---------- */
+  var DEFAULT_AWARDS = [
+    { name: "冠军",     tone: "gold",   winners: "张三" },
+    { name: "亚军",     tone: "silver", winners: "李四" },
+    { name: "季军",     tone: "bronze", winners: "王五" },
+    { name: "最佳女选手", tone: "pink", winners: "卫兰" },
+    { name: "金奖",     tone: "gold",   winners: "赵一\n钱二\n孙三\n迪丽热巴·迪力木拉提\n李四\n阿卜杜拉·买买提明\n周五\n扎西顿珠\n吴六\n古力娜扎·艾力买买提\n郑七\n王八\n冯九" },
+    { name: "银奖",     tone: "silver", winners: "褚一\n卫二\n蒋三\n沈四\n韩五\n杨六\n朱七\n秦八\n徐九\n葛十\n奚一\n范二\n马三\n苗四\n凤五\n邓六\n郁七\n袁八\n谢九\n唐十" },
+    { name: "铜奖",     tone: "bronze", winners: "合一\n陆二\n程三\n荀四\n齐五\n姚六\n邵七\n湛八\n汪九\n龚十\n柴一\n穆二\n严三\n华四\n金五\n魏六\n陶七\n姜八\n戚九\n谢十\n康一\n元二\n顾三\n孟四\n平五\n黄六\n和七\n穆八\n萧九\n尹十" }
+  ];
+
+  var TONES = [
+    ["gold", "金色"], ["silver", "银色"], ["bronze", "铜色"],
+    ["blue", "蓝色"], ["pink", "粉色"], ["green", "绿色"]
+  ];
+
+  var awardList = document.getElementById("award-list");
+
+  function esc(s) {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function addAwardCard(data) {
+    var card = document.createElement("div");
+    card.className = "award-card";
+    card.dataset.tone = data.tone;
+    card.innerHTML =
+      '<div class="award-top">' +
+        '<input class="name" type="text" placeholder="奖项名称" value="' + esc(data.name) + '">' +
+        '<select class="tone">' +
+          TONES.map(function (t) {
+            return '<option value="' + t[0] + '"' + (t[0] === data.tone ? " selected" : "") + ">" + t[1] + "</option>";
+          }).join("") +
+        '</select>' +
+        '<button class="remove" type="button">删除</button>' +
+      '</div>' +
+      '<textarea class="winners" rows="3" placeholder="获奖选手，每行一个">' + esc(data.winners) + '</textarea>';
+
+    card.querySelector(".remove").addEventListener("click", function () {
+      card.remove();
+    });
+    card.querySelector(".tone").addEventListener("change", function (e) {
+      card.dataset.tone = e.target.value;
+    });
+    awardList.appendChild(card);
+  }
+
+  DEFAULT_AWARDS.forEach(addAwardCard);
+
+  document.getElementById("add-award").addEventListener("click", function () {
+    addAwardCard({ name: "", tone: "blue", winners: "" });
+  });
+
+  /* ---------- 幻灯片构建 ---------- */
+  var slidesEl = document.getElementById("slides");
+  var stageWrap = document.getElementById("stage-wrap");
+  var stage = document.getElementById("stage");
+  var current = 0;
+  var slideCount = 0;
+
+  function collectData() {
+    var competition = document.getElementById("competition-name").value.trim() || "颁奖典礼";
+    var awards = [];
+    awardList.querySelectorAll(".award-card").forEach(function (card) {
+      var name = card.querySelector(".name").value.trim();
+      var winners = card.querySelector(".winners").value
+        .split(/\r?\n|,|，/).map(function (s) { return s.trim(); }).filter(Boolean);
+      if (name && winners.length) {
+        awards.push({
+          name: name,
+          tone: card.dataset.tone,
+          winners: winners
+        });
+      }
+    });
+    return { competition: competition, awards: awards };
+  }
+
+  function buildSlides(data) {
+    slidesEl.innerHTML = "";
+
+    // 封面
+    var cover = document.createElement("div");
+    cover.className = "slide active";
+    cover.id = "slide-cover";
+    cover.innerHTML =
+      '<img class="paifang" src="assets/paifang.png" alt="">' +
+      '<div class="competition">' + esc(data.competition) + '</div>' +
+      '<div class="subtitle">颁 奖 仪 式</div>' +
+      '<div class="date">' + new Date().toLocaleDateString("zh-CN", { year: "numeric", month: "long", day: "numeric" }) + '</div>' +
+      '<img class="chrome-acm" src="assets/acm_logo.png" alt="ACM">';
+    slidesEl.appendChild(cover);
+
+    // 每个奖项按人数拆页（每页最多 9 人，页间均分），按列表倒序：从低到高颁奖
+    var PAGE_CAP = 9;
+    data.awards.slice().reverse().forEach(function (a) {
+      var total = a.winners.length;
+      var pageCount = Math.ceil(total / PAGE_CAP);
+      var perBase = Math.floor(total / pageCount);
+      var perExtra = total % pageCount;
+      var cursor = 0;
+
+      for (var pi = 0; pi < pageCount; pi++) {
+        var size = perBase + (pi < perExtra ? 1 : 0);
+        var group = a.winners.slice(cursor, cursor + size);
+        cursor += size;
+
+        // 页内均分成 1~3 行
+        var rowCount = group.length <= 3 ? 1 : group.length <= 6 ? 2 : 3;
+        var rowBase = Math.floor(group.length / rowCount);
+        var rowExtra = group.length % rowCount;
+        var rows = [];
+        var rcursor = 0;
+        for (var ri = 0; ri < rowCount; ri++) {
+          var rsize = rowBase + (ri < rowExtra ? 1 : 0);
+          rows.push(group.slice(rcursor, rcursor + rsize));
+          rcursor += rsize;
+        }
+
+        // 字号：按人数取基准，再按最长行（含少数民族长姓名）收缩，保证不溢出
+        var base = group.length === 1 ? 72 : group.length <= 3 ? 54 : group.length <= 6 ? 44 : 36;
+        var fs = base;
+        rows.forEach(function (r) {
+          var chars = r.reduce(function (sum, w) { return sum + w.length; }, 0);
+          var fit = Math.floor(1120 / (chars + 1.4 * (r.length - 1) + 3));
+          fs = Math.min(fs, fit);
+        });
+        fs = Math.max(fs, 22);
+
+        var slide = document.createElement("div");
+        slide.className = "slide award-slide tone-" + a.tone;
+        var badge = pageCount > 1
+          ? '<div class="page-badge">第 ' + (pi + 1) + ' / ' + pageCount + ' 组 · 本奖项共 ' + total + ' 人</div>'
+          : "";
+        slide.innerHTML =
+          '<div class="award-label">本 次 荣 获</div>' +
+          '<div class="award-name">' + esc(a.name) + '</div>' +
+          badge +
+          '<div class="winners" style="font-size:' + fs + 'px">' +
+            rows.map(function (r) {
+              return '<div class="wrow">' + r.map(function (w) {
+                return '<div class="winner">' + esc(w) + '</div>';
+              }).join("") + '</div>';
+            }).join("") +
+          '</div>' +
+          '<img class="chrome-acm" src="assets/acm_logo.png" alt="ACM">';
+        slidesEl.appendChild(slide);
+      }
+    });
+
+    // 结束页
+    var end = document.createElement("div");
+    end.className = "slide";
+    end.id = "slide-end";
+    end.innerHTML =
+      '<img class="paifang" src="assets/paifang.png" alt="">' +
+      '<div class="end-title">恭喜所有获奖选手！</div>' +
+      '<div class="end-sub">' + esc(data.competition) + ' · 颁奖完毕</div>' +
+      '<img class="chrome-acm" src="assets/acm_logo.png" alt="ACM">';
+    slidesEl.appendChild(end);
+
+    slideCount = slidesEl.children.length;
+  }
+
+  function showSlide(i) {
+    var slides = slidesEl.children;
+    if (i < 0 || i >= slideCount) return;
+    slides[current].classList.remove("active");
+    current = i;
+    slides[current].classList.add("active");
+    document.getElementById("page-indicator").textContent = (current + 1) + " / " + slideCount;
+    var isAward = slides[current].classList.contains("award-slide") || slides[current].id === "slide-end";
+    if (isAward) burstConfetti(); else stopConfetti();
+  }
+
+  function next() { showSlide(Math.min(current + 1, slideCount - 1)); }
+  function prev() { showSlide(Math.max(current - 1, 0)); }
+
+  /* ---------- 舞台缩放（1280×720 适配窗口） ---------- */
+  function fitStage() {
+    var s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    stage.style.transform = "translate(-50%, -50%) scale(" + s + ")";
+  }
+
+  /* ---------- 彩带 ---------- */
+  var canvas = document.getElementById("confetti");
+  var ctx = canvas.getContext("2d");
+  var pieces = [];
+  var rafId = null;
+  var CONFETTI_COLORS = ["#e60012", "#009ee3", "#ffc800", "#1a1a1a", "#00a650", "#f6c85f", "#e8879a"];
+
+  function sizeCanvas() {
+    canvas.width = 1280;
+    canvas.height = 720;
+  }
+
+  function burstConfetti() {
+    sizeCanvas();
+    for (var k = 0; k < 90; k++) {
+      pieces.push({
+        x: Math.random() * 1280,
+        y: -20 - Math.random() * 400,
+        w: 6 + Math.random() * 8,
+        h: 8 + Math.random() * 10,
+        vy: 1.6 + Math.random() * 2.6,
+        vx: -1 + Math.random() * 2,
+        rot: Math.random() * Math.PI * 2,
+        vr: -0.1 + Math.random() * 0.2,
+        color: CONFETTI_COLORS[(Math.random() * CONFETTI_COLORS.length) | 0]
+      });
+    }
+    if (!rafId) tick();
+  }
+
+  function tick() {
+    ctx.clearRect(0, 0, 1280, 720);
+    for (var i = pieces.length - 1; i >= 0; i--) {
+      var p = pieces[i];
+      p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      if (p.y > 760) { pieces.splice(i, 1); continue; }
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    }
+    if (pieces.length) rafId = requestAnimationFrame(tick);
+    else { rafId = null; ctx.clearRect(0, 0, 1280, 720); }
+  }
+
+  function stopConfetti() {
+    pieces = [];
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    ctx.clearRect(0, 0, 1280, 720);
+  }
+
+  /* ---------- 进入 / 退出 ---------- */
+  document.getElementById("start-btn").addEventListener("click", function () {
+    var data = collectData();
+    if (!data.awards.length) {
+      alert("请至少为一个奖项填写获奖选手。");
+      return;
+    }
+    buildSlides(data);
+    current = 0;
+    document.getElementById("page-indicator").textContent = "1 / " + slideCount;
+    document.getElementById("setup").style.display = "none";
+    stageWrap.style.display = "block";
+    fitStage();
+    if (stageWrap.requestFullscreen) {
+      stageWrap.requestFullscreen().catch(function () { /* 用户可手动全屏 */ });
+    }
+  });
+
+  function exitCeremony() {
+    stopConfetti();
+    if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
+    stageWrap.style.display = "none";
+    document.getElementById("setup").style.display = "block";
+  }
+
+  document.getElementById("exit-btn").addEventListener("click", exitCeremony);
+  document.getElementById("next-btn").addEventListener("click", next);
+  document.getElementById("prev-btn").addEventListener("click", prev);
+
+  document.addEventListener("keydown", function (e) {
+    if (stageWrap.style.display !== "block") return;
+    if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); next(); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prev(); }
+    else if (e.key === "Escape") { exitCeremony(); }
+  });
+
+  document.addEventListener("fullscreenchange", function () {
+    if (!document.fullscreenElement && stageWrap.style.display === "block") {
+      fitStage();
+    }
+  });
+
+  window.addEventListener("resize", function () {
+    if (stageWrap.style.display === "block") fitStage();
+  });
+})();
+</script>
+</body>
+</html>
