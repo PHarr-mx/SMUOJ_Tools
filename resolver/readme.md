@@ -8,31 +8,127 @@
 - `fix_resolver_2026.py`：Python 3
 - 以下命令均在 `resolver` 目录下执行
 
-### 1. 生成 2026 比赛数据
+### 完整流程示例：使用 test_2026 数据
 
-先准备原始事件流文件，默认位置为：
+`test_2026/` 是仓库中自带的测试样例，使用去年导出的真实比赛数据，适合先跑通整个流程，再替换为正式比赛数据。
+
+#### 1. 确认目录和原始数据
+
+测试数据目录结构如下：
 
 ```text
-data_2026/event-feed.ndjson
+test_2026/
+├── raw/
+│   └── event-feed.ndjson    # 去年导出的原始事件流
+└── event-feed.ndjson        # 脚本生成、可供 Resolver 使用的事件流
 ```
 
-然后在 `args_2026.json` 中配置：
+其中 `test_2026/raw/event-feed.ndjson` 是输入文件，`test_2026/event-feed.ndjson` 是输出文件。重新运行生成命令会覆盖输出文件。
+
+#### 2. 生成 test_2026 事件流
+
+macOS / Linux：
+
+```bash
+python3 fix_resolver_2026.py \
+  --input test_2026/raw/event-feed.ndjson \
+  --output test_2026/event-feed.ndjson
+```
+
+Windows CMD：
+
+```bat
+python fix_resolver_2026.py --input test_2026\raw\event-feed.ndjson --output test_2026\event-feed.ndjson
+```
+
+Windows PowerShell：
+
+```powershell
+python .\fix_resolver_2026.py --input .\test_2026\raw\event-feed.ndjson --output .\test_2026\event-feed.ndjson
+```
+
+当前测试数据运行成功后会输出类似信息：
+
+```text
+已生成：.../test_2026/event-feed.ndjson
+正式队伍：73，打星队伍：11
+正式通过人数：65
+金牌：7，银牌：14，铜牌：21
+组织：7
+```
+
+> `args_2026.json` 默认输出到 `cdp_2026/event-feed.ndjson`。上面的命令通过 `--output` 将测试结果单独输出到 `test_2026/event-feed.ndjson`，不会修改正式输出路径。
+
+#### 3. 启动 Resolver
+
+macOS：
+
+```bash
+./resolver_macos.sh test_2026/event-feed.ndjson
+```
+
+Windows CMD：
+
+```bat
+resolver.bat test_2026\event-feed.ndjson
+```
+
+Windows PowerShell：
+
+```powershell
+.\resolver.bat .\test_2026\event-feed.ndjson
+```
+
+Linux：
+
+```bash
+./resolver.sh test_2026/event-feed.ndjson
+```
+
+可选参数示例：
+
+```bash
+./resolver_macos.sh test_2026/event-feed.ndjson --speed 1.3 --info
+```
+
+#### 4. 检查运行结果
+
+Resolver 启动后，日志中应能看到类似输出：
+
+```text
+5 awards assigned
+Resolving 275 pending submissions out of the 1354 total submissions in the contest...
+Done resolving
+```
+
+如果没有报错，说明 `test_2026/raw/event-feed.ndjson` 已经成功转换为 Resolver 可用的数据。正式使用时，将 `--input` 和启动参数中的文件路径替换为实际比赛数据即可。
+
+### 1. 生成 2026 比赛数据
+
+原始事件流默认放在：
+
+```text
+test_2026/raw/event-feed.ndjson
+```
+
+`test_2026/raw/` 中保存的是去年下载的原始 event feed，方便对照查看。然后在 `args_2026.json` 中配置：
 
 - `raw-event-feed`：原始事件流路径
 - `new-event-feed`：输出事件流路径
 - `skip`：需要排除的选手显示名
-- `team_major`：选手姓名与专业映射
+
+脚本会保留原始 event feed 中的 `organizations` 和每个队伍的 `organization_id`，直接显示原始组织名称（班级或专业），不再单独维护专业映射。
 
 生成处理后的 Resolver 数据：
 
 ```bash
-python3 fix_resolver_2026.py --input data_2026/event-feed.ndjson --output cdp_2026/event-feed.ndjson
+python3 fix_resolver_2026.py --input test_2026/raw/event-feed.ndjson --output cdp_2026/event-feed.ndjson
 ```
 
 Windows 使用：
 
 ```bat
-python fix_resolver_2026.py --input data_2026\event-feed.ndjson --output cdp_2026\event-feed.ndjson
+python fix_resolver_2026.py --input test_2026\raw\event-feed.ndjson --output cdp_2026\event-feed.ndjson
 ```
 
 也可以只修改 `args_2026.json` 后直接运行：

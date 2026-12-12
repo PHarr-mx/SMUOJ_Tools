@@ -6,10 +6,6 @@ from collections import Counter
 from pathlib import Path
 
 
-def base_display_name(display_name):
-    return display_name.replace("（打星）", "").strip()
-
-
 def resolve_path(value, base):
     path = Path(value).expanduser()
     if not path.is_absolute():
@@ -41,31 +37,12 @@ def main():
         else resolve_path(config["new-event-feed"], config_dir)
     )
     skip = set(config.get("skip", []))
-    team_major = config["team_major"]
 
     with raw_event_feed_path.open(encoding="utf-8") as f:
         raw_event_feed = [json.loads(line) for line in f if line.strip()]
 
     language_ids = {row["id"] for row in raw_event_feed if row.get("type") == "languages"}
     language_aliases = {"cc": "cpp", "py": "python3"}
-
-    kept_team_names = []
-    for row in raw_event_feed:
-        if row.get("type") != "teams":
-            continue
-        display_name = row["data"].get("display_name") or row["data"].get("name") or row["data"]["id"]
-        if display_name not in skip:
-            kept_team_names.append(display_name)
-
-    unmapped = sorted({
-        display_name for display_name in kept_team_names
-        if base_display_name(display_name) not in team_major
-    })
-    if unmapped:
-        raise ValueError("以下选手缺少专业映射：" + "、".join(unmapped))
-
-    used_majors = sorted({team_major[base_display_name(name)] for name in kept_team_names})
-    major_ids = {major: f"major-{index:03d}" for index, major in enumerate(used_majors, 1)}
 
     new_event_feed = []
     unofficial = []
@@ -93,10 +70,6 @@ def main():
             if display_name in skip:
                 continue
 
-            base_name = base_display_name(display_name)
-            major = team_major[base_name]
-            data["organization_id"] = major_ids[major]
-
             if "（打星）" in display_name:
                 data["group_ids"] = ["observers"]
                 unofficial.append(row["id"])
@@ -109,7 +82,12 @@ def main():
             new_event_feed.append(row)
             continue
 
-        if row_type in ["groups", "organizations"]:
+        if row_type == "groups":
+            continue
+
+        if row_type == "organizations":
+            row["data"]["logo"] = []
+            new_event_feed.append(row)
             continue
 
         if row_type == "judgements":
@@ -193,20 +171,6 @@ def main():
         },
     ])
 
-    for index, major in enumerate(used_majors, 1):
-        organization_id = major_ids[major]
-        new_event_feed.append({
-            "type": "organizations",
-            "id": organization_id,
-            "data": {
-                "id": organization_id,
-                "name": major,
-                "formal_name": major,
-                "logo": [],
-            },
-            "token": f"org-{index}",
-        })
-
     awards = [
         ("gold-medal", gold_medalist, "Gold Medalist", "cdB01"),
         ("silver-medal", silver_medalist, "Silver Medalist", "cdB02"),
@@ -244,7 +208,8 @@ def main():
     print(f"正式队伍：{len(official_teams_count)}，打星队伍：{len(unofficial)}")
     print(f"正式通过人数：{passing_count}")
     print(f"金牌：{len(gold_medalist)}，银牌：{len(silver_medalist)}，铜牌：{len(bronze_medalist)}")
-    print(f"专业组织：{len(used_majors)}")
+    organization_count = sum(1 for row in new_event_feed if row.get("type") == "organizations")
+    print(f"组织：{organization_count}")
     if room_counts:
         print("考场人数：" + "，".join(f"{room}={room_counts[room]}" for room in sorted(room_counts)))
 
