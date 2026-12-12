@@ -20,10 +20,11 @@
 test_2026/
 ├── raw/
 │   └── event-feed.ndjson    # 去年导出的原始事件流
-└── event-feed.ndjson        # 脚本生成、可供 Resolver 使用的事件流
+├── event-feed.ndjson        # 脚本生成、可供 Resolver 使用的事件流
+└── awards.txt               # 冠亚季军、金银铜选手姓名
 ```
 
-其中 `test_2026/raw/event-feed.ndjson` 是输入文件，`test_2026/event-feed.ndjson` 是输出文件。重新运行生成命令会覆盖输出文件。
+其中 `test_2026/raw/event-feed.ndjson` 是输入文件，`test_2026/event-feed.ndjson` 和 `test_2026/awards.txt` 是输出文件。重新运行生成命令会覆盖输出文件。
 
 #### 2. 生成 test_2026 事件流
 
@@ -51,15 +52,19 @@ python .\fix_resolver_2026.py --input .\test_2026\raw\event-feed.ndjson --output
 
 ```text
 已生成：.../test_2026/event-feed.ndjson
+奖项名单：.../test_2026/awards.txt
 正式队伍：73，打星队伍：11
 正式通过人数：65
-金牌：7，银牌：14，铜牌：21
+冠军：1，亚军：1，季军：1
+金牌：4，银牌：14，铜牌：21
 组织：7
 ```
 
 > 上面的命令将测试结果单独输出到 `test_2026/event-feed.ndjson`；正式使用时将 `--output` 改为实际输出路径即可。
 
 #### 3. 启动 Resolver
+
+> 三个启动脚本默认使用 `--speed 1.3 --singleStep`，通常只需传入数据文件；显式传入同名参数时以命令行为准。
 
 macOS：
 
@@ -117,7 +122,7 @@ test_2026/raw/event-feed.ndjson
 - `--output`：输出事件流路径，必填
 - `--skip`：需要排除的选手显示名，可选，可重复指定
 
-脚本会保留原始 event feed 中的 `organizations` 和每个队伍的 `organization_id`，直接显示原始组织名称（班级或专业），不再单独维护专业映射。
+脚本会保留原始 event feed 中的 `organizations` 和每个队伍的 `organization_id`，直接显示原始组织名称（班级或专业），不再单独维护专业映射。所有打星队伍会自动统一加上 `⭐` 前缀，并归入 `observers` 组。
 
 生成处理后的 Resolver 数据：
 

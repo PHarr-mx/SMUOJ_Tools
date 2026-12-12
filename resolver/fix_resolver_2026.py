@@ -25,6 +25,7 @@ def main():
 
     new_event_feed = []
     unofficial = []
+    team_names = {}
     official_teams_count = {}
     submissions_dict = {}
     judgements_dict = {}
@@ -50,11 +51,14 @@ def main():
                 continue
 
             if "（打星）" in display_name:
+                display_name = f"⭐{display_name.lstrip('⭐ ')}"
+                data["display_name"] = display_name
                 data["group_ids"] = ["observers"]
                 unofficial.append(row["id"])
             else:
                 data["group_ids"] = ["participants"]
                 official_teams_count[row["id"]] = {"solved": 0, "penalty": 0}
+            team_names[row["id"]] = display_name
 
             data["photo"] = []
             data.pop("logo", None)
@@ -135,6 +139,11 @@ def main():
         else:
             honorable_mention.append(team_id)
 
+    champion = gold_medalist[:1]
+    runner_up = gold_medalist[1:2]
+    third_place = gold_medalist[2:3]
+    gold_medalist = gold_medalist[3:]
+
     new_event_feed.extend([
         {
             "type": "groups",
@@ -151,6 +160,9 @@ def main():
     ])
 
     awards = [
+        ("champion", champion, "Champion", "cdB06"),
+        ("runner-up", runner_up, "Runner-up", "cdB07"),
+        ("third-place", third_place, "Third Place", "cdB08"),
         ("gold-medal", gold_medalist, "Gold Medalist", "cdB01"),
         ("silver-medal", silver_medalist, "Silver Medalist", "cdB02"),
         ("bronze-medal", bronze_medalist, "Bronze Medalist", "cdB03"),
@@ -176,6 +188,40 @@ def main():
             f.write(json.dumps(row, ensure_ascii=False))
             f.write("\n")
 
+    awards_txt_path = new_event_feed_path.parent / "awards.txt"
+    award_name_groups = [
+        ("冠军", champion),
+        ("亚军", runner_up),
+        ("季军", third_place),
+        ("金牌", gold_medalist),
+        ("银牌", silver_medalist),
+        ("铜牌", bronze_medalist),
+    ]
+    report_lines = [
+        "=" * 60,
+        "2026 SMUPC 获奖名单",
+        "=" * 60,
+        "",
+        f"正式队伍：{len(official_teams_count)} 队",
+        f"打星队伍：{len(unofficial)} 队",
+        "",
+    ]
+    for title, team_ids in award_name_groups:
+        report_lines.extend([
+            f"【{title}】（{len(team_ids)} 人）",
+            "-" * 40,
+        ])
+        if team_ids:
+            report_lines.extend(
+                f"{index:>2}. {team_names[team_id]}"
+                for index, team_id in enumerate(team_ids, 1)
+            )
+        else:
+            report_lines.append("无")
+        report_lines.append("")
+    report_lines.append("注：冠亚季军为原金奖前三名，金牌名单为剩余金奖选手。")
+    awards_txt_path.write_text("\n".join(report_lines) + "\n", encoding="utf-8-sig")
+
     room_counts = Counter()
     for row in new_event_feed:
         if row.get("type") == "teams":
@@ -184,8 +230,10 @@ def main():
                 room_counts[account.split("-")[1]] += 1
 
     print(f"已生成：{new_event_feed_path}")
+    print(f"奖项名单：{awards_txt_path}")
     print(f"正式队伍：{len(official_teams_count)}，打星队伍：{len(unofficial)}")
     print(f"正式通过人数：{passing_count}")
+    print(f"冠军：{len(champion)}，亚军：{len(runner_up)}，季军：{len(third_place)}")
     print(f"金牌：{len(gold_medalist)}，银牌：{len(silver_medalist)}，铜牌：{len(bronze_medalist)}")
     organization_count = sum(1 for row in new_event_feed if row.get("type") == "organizations")
     print(f"组织：{organization_count}")
