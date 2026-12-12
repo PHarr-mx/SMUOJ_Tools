@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>幸运抽奖</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0d16;
+      --panel: rgba(22, 25, 40, 0.86);
+      --panel-strong: #191d2e;
+      --line: rgba(255, 255, 255, 0.09);
+      --text: #f7f5ef;
+      --muted: #9699ac;
+      --gold: #f6c85f;
+      --gold-deep: #d89b2b;
+      --green: #65d6a6;
+      --danger: #ff8585;
+      --shadow: 0 28px 80px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(246, 200, 95, 0.13), transparent 30rem),
+        radial-gradient(circle at 88% 18%, rgba(110, 92, 255, 0.14), transparent 34rem),
+        radial-gradient(circle at 50% 100%, rgba(38, 166, 124, 0.08), transparent 30rem),
+        var(--bg);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.22;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E");
+    }
+
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; }
+
+    .app {
+      position: relative;
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 42px 0 56px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 42px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 750;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border: 1px solid rgba(246, 200, 95, 0.36);
+      border-radius: 12px;
+      color: var(--gold);
+      background: rgba(246, 200, 95, 0.08);
+      box-shadow: inset 0 0 20px rgba(246, 200, 95, 0.04);
+    }
+
+    .top-note {
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+    }
+
+    .hero {
+      margin-bottom: 34px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 20px;
+      height: 1px;
+      background: currentColor;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    h1 {
+      margin-bottom: 12px;
+      font-size: clamp(36px, 5vw, 58px);
+      line-height: 1.08;
+      letter-spacing: -0.045em;
+    }
+
+    .hero p {
+      max-width: 620px;
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .setup-card {
+      display: flex;
+      min-height: 430px;
+      flex-direction: column;
+      padding: 28px;
+    }
+
+    .card-heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .step {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+    }
+
+    h2 {
+      margin-bottom: 6px;
+      font-size: 21px;
+      letter-spacing: -0.02em;
+    }
+
+    .card-heading p {
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .prize-list {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .prize-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 94px 42px;
+      gap: 10px;
+      align-items: center;
+    }
+
+    input, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      outline: none;
+      color: var(--text);
+      background: rgba(7, 9, 16, 0.48);
+      transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+
+    input { height: 46px; padding: 0 14px; }
+    textarea { min-height: 292px; padding: 15px 16px; resize: vertical; line-height: 1.8; }
+
+    input::placeholder, textarea::placeholder { color: #64687e; }
+
+    input:focus, textarea:focus {
+      border-color: rgba(246, 200, 95, 0.62);
+      background: rgba(7, 9, 16, 0.7);
+      box-shadow: 0 0 0 4px rgba(246, 200, 95, 0.08);
+    }
+
+    .icon-button {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.025);
+      transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+
+    .icon-button:hover:not(:disabled) {
+      border-color: rgba(255, 133, 133, 0.35);
+      color: var(--danger);
+      background: rgba(255, 133, 133, 0.07);
+    }
+
+    .icon-button:disabled { opacity: 0.3; }
+
+    .text-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      width: fit-content;
+      padding: 0;
+      border: 0;
+      color: var(--gold);
+      background: transparent;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .text-button:hover { color: #ffdf91; }
+    .text-button:disabled { color: #666a7e; }
+
+    .participant-wrap { flex: 1; }
+
+    .input-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .setup-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-top: 24px;
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+    }
+
+    .summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 30px;
+      padding: 0 11px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.025);
+      font-size: 12px;
+    }
+
+    .pill strong { color: var(--text); font-weight: 700; }
+    .pill.warning { border-color: rgba(246, 200, 95, 0.22); color: #d9bd7f; }
+
+    .actions { display: flex; align-items: center; gap: 12px; }
+
+    .button {
+      display: inline-flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 22px;
+      border: 1px solid transparent;
+      border-radius: 13px;
+      font-weight: 750;
+      transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease, background 160ms ease, opacity 160ms ease;
+    }
+
+    .button:hover:not(:disabled) { transform: translateY(-2px); }
+    .button:active:not(:disabled) { transform: translateY(0); }
+    .button:disabled { opacity: 0.38; }
+
+    .button-primary {
+      color: #231a07;
+      background: linear-gradient(135deg, #ffe19a, var(--gold) 55%, #e9b13e);
+      box-shadow: 0 10px 30px rgba(246, 200, 95, 0.18);
+    }
+
+    .button-primary:hover:not(:disabled) { box-shadow: 0 14px 36px rgba(246, 200, 95, 0.26); }
+
+    .button-secondary {
+      border-color: rgba(101, 214, 166, 0.28);
+      color: #b9f4d9;
+      background: rgba(101, 214, 166, 0.1);
+    }
+
+    .button-ghost {
+      border-color: var(--line);
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .button-small { min-height: 38px; padding: 0 14px; font-size: 13px; }
+
+    .error-message {
+      min-height: 20px;
+      margin: 14px 0 0;
+      color: var(--danger);
+      font-size: 13px;
+    }
+
+    .draw-view { display: none; }
+    .draw-view.active { display: block; }
+
+    .draw-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .draw-heading h1 { margin-bottom: 8px; font-size: clamp(32px, 4vw, 46px); }
+    .draw-heading p { margin-bottom: 0; color: var(--muted); font-size: 14px; }
+
+    .draw-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .stage {
+      position: relative;
+      overflow: hidden;
+      padding: 28px;
+    }
+
+    .stage::after {
+      content: "";
+      position: absolute;
+      top: -120px;
+      left: 50%;
+      width: 360px;
+      height: 240px;
+      border-radius: 50%;
+      background: rgba(246, 200, 95, 0.11);
+      filter: blur(60px);
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .stage-stats {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .stat {
+      padding: 13px 15px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: rgba(7, 9, 16, 0.28);
+    }
+
+    .stat span {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .stat strong { font-size: 20px; letter-spacing: -0.03em; }
+    .stat strong small { margin-left: 3px; color: var(--muted); font-size: 11px; font-weight: 500; }
+
+    .result-area {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr 54px 1fr;
+      align-items: center;
+      gap: 12px;
+      min-height: 230px;
+    }
+
+    .result-card {
+      display: flex;
+      min-width: 0;
+      min-height: 218px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      text-align: center;
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015)),
+        rgba(7, 9, 16, 0.35);
+    }
+
+    .result-card.winner {
+      border-color: rgba(246, 200, 95, 0.36);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(246, 200, 95, 0.12), transparent 70%),
+        rgba(7, 9, 16, 0.38);
+      box-shadow: inset 0 0 40px rgba(246, 200, 95, 0.035);
+    }
+
+    .result-label {
+      margin-bottom: 18px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+      letter-spacing: 0.12em;
+    }
+
+    .result-value {
+      display: -webkit-box;
+      overflow: hidden;
+      max-width: 100%;
+      color: var(--gold);
+      font-size: clamp(23px, 3vw, 34px);
+      font-weight: 800;
+      line-height: 1.35;
+      letter-spacing: -0.035em;
+      overflow-wrap: anywhere;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+    }
+
+    .result-value.placeholder { color: #5f6378; font-size: 24px; font-weight: 650; }
+    .result-value.rolling { animation: pulse 360ms ease-in-out infinite alternate; }
+
+    .result-sub {
+      min-height: 18px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .result-link {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      justify-self: center;
+      border: 1px solid rgba(246, 200, 95, 0.2);
+      border-radius: 50%;
+      color: var(--gold);
+      background: rgba(246, 200, 95, 0.06);
+    }
+
+    .controls {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 26px;
+    }
+
+    .draw-button { min-width: 150px; }
+
+    .rule-hint {
+      position: relative;
+      z-index: 1;
+      margin: 18px 0 0;
+      color: var(--muted);
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .history-card { padding: 24px; }
+
+    .history-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .history-heading h2 { margin: 0; font-size: 18px; }
+    .history-count { color: var(--muted); font-size: 12px; }
+
+    .history-list {
+      display: grid;
+      max-height: 570px;
+      gap: 10px;
+      overflow-y: auto;
+      scrollbar-color: #3a3e52 transparent;
+      scrollbar-width: thin;
+    }
+
+    .history-export { width: 100%; margin-top: 16px; }
+
+    .history-empty {
+      display: grid;
+      min-height: 260px;
+      place-items: center;
+      padding: 24px;
+      border: 1px dashed var(--line);
+      border-radius: 15px;
+      color: #707489;
+      text-align: center;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .history-item {
+      display: grid;
+      grid-template-columns: 30px minmax(0, 1fr);
+      gap: 11px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.025);
+      animation: slide-in 260ms ease both;
+    }
+
+    .history-index {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      border-radius: 9px;
+      color: var(--gold);
+      background: rgba(246, 200, 95, 0.09);
+      font-size: 11px;
+      font-weight: 750;
+    }
+
+    .history-name {
+      overflow: hidden;
+      margin-bottom: 3px;
+      font-size: 14px;
+      font-weight: 700;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .history-prize {
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 12px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .history-time { margin-top: 5px; color: #65697d; font-size: 10px; }
+
+    .toast {
+      position: fixed;
+      z-index: 20;
+      bottom: 28px;
+      left: 50%;
+      max-width: calc(100% - 32px);
+      padding: 13px 18px;
+      border: 1px solid rgba(101, 214, 166, 0.24);
+      border-radius: 12px;
+      color: #d9f9eb;
+      background: rgba(20, 42, 35, 0.96);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 16px);
+      transition: opacity 200ms ease, transform 200ms ease;
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    .confetti-layer {
+      position: fixed;
+      z-index: 30;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: -20px;
+      left: var(--x);
+      width: var(--size);
+      height: calc(var(--size) * 0.55);
+      border-radius: 2px;
+      background: var(--color);
+      animation: confetti-fall var(--duration) cubic-bezier(.15,.65,.35,1) var(--delay) forwards;
+    }
+
+    @keyframes pulse { from { opacity: 0.45; } to { opacity: 1; } }
+    @keyframes slide-in { from { opacity: 0; transform: translateY(-7px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes confetti-fall {
+      0% { opacity: 1; transform: translate3d(0, -20px, 0) rotate(0); }
+      100% { opacity: 0; transform: translate3d(var(--drift), 105vh, 0) rotate(var(--spin)); }
+    }
+
+    @media (max-width: 900px) {
+      .setup-grid, .draw-layout { grid-template-columns: 1fr; }
+      .setup-card { min-height: auto; }
+      .history-list { max-height: 360px; }
+      .draw-heading { align-items: flex-start; }
+    }
+
+    @media (max-width: 600px) {
+      .app { width: min(100% - 24px, 1180px); padding-top: 22px; }
+      .topbar { margin-bottom: 30px; }
+      .top-note { display: none; }
+      .hero { margin-bottom: 24px; }
+      .setup-card, .stage, .history-card { padding: 20px; border-radius: 18px; }
+      .prize-row { grid-template-columns: minmax(0, 1fr) 78px 38px; gap: 7px; }
+      .icon-button { width: 38px; height: 42px; }
+      textarea { min-height: 230px; }
+      .setup-footer { align-items: stretch; flex-direction: column; }
+      .actions { justify-content: flex-end; }
+      .draw-heading { flex-direction: column; gap: 14px; }
+      .stage-stats { gap: 7px; }
+      .stat { padding: 11px 9px; }
+      .stat strong { font-size: 17px; }
+      .stat span { font-size: 10px; }
+      .result-area { grid-template-columns: 1fr; gap: 10px; }
+      .result-card { min-height: 138px; padding: 18px 14px; }
+      .result-label { margin-bottom: 10px; }
+      .result-value { font-size: 25px; }
+      .result-link { width: 32px; height: 32px; transform: rotate(90deg); }
+      .controls { flex-wrap: wrap; }
+      .controls .button { flex: 1; min-width: 120px; padding: 0 14px; }
+      .draw-button { min-width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.64 5.64l2.12 2.12M16.24 16.24l2.12 2.12M18.36 5.64l-2.12 2.12M7.76 16.24l-2.12 2.12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/></svg>
+        </span>
+        <span>幸运抽奖</span>
+      </div>
+      <span class="top-note">每一份幸运，都值得被认真揭晓</span>
+    </header>
+
+    <section id="setupView" aria-labelledby="setupTitle">
+      <div class="hero">
+        <span class="eyebrow">Lucky Draw</span>
+        <h1 id="setupTitle">准备好，把好运送出去。</h1>
+        <p>添加奖品和参与者，开始一场公平、透明的抽奖。同名奖品可以设置多个名额，每个人只会被抽中一次。</p>
+      </div>
+
+      <div class="setup-grid">
+        <section class="card setup-card" aria-labelledby="prizeTitle">
+          <div class="card-heading">
+            <div>
+              <span class="step">01 / PRIZES</span>
+              <h2 id="prizeTitle">设置奖品</h2>
+              <p>填写奖品名称和数量，同名奖品数量会自动合并。</p>
+            </div>
+          </div>
+          <div id="prizeList" class="prize-list"></div>
+          <button id="addPrizeButton" class="text-button" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            添加奖品
+          </button>
+          <div class="setup-footer">
+            <div class="summary">
+              <span class="pill">奖品种类 <strong id="prizeTypeCount">0</strong></span>
+              <span class="pill">奖品总数 <strong id="prizeUnitCount">0</strong></span>
+            </div>
+            <button id="loadExampleButton" class="button button-ghost button-small" type="button">载入示例</button>
+          </div>
+        </section>
+
+        <section class="card setup-card" aria-labelledby="participantTitle">
+          <div class="card-heading">
+            <div>
+              <span class="step">02 / PARTICIPANTS</span>
+              <h2 id="participantTitle">添加参与者</h2>
+              <p>每行填写一个名字，也可以使用逗号分隔。</p>
+            </div>
+          </div>
+          <div class="participant-wrap">
+            <textarea id="participantInput" spellcheck="false" placeholder="张三&#10;李四&#10;王五&#10;赵六" aria-describedby="participantMeta"></textarea>
+            <div id="participantMeta" class="input-meta">
+              <span>重复姓名仅保留一个</span>
+              <span>已识别 <strong id="participantCount">0</strong> 人</span>
+            </div>
+          </div>
+          <div class="setup-footer">
+            <div id="setupSummary" class="summary"></div>
+            <div class="actions">
+              <button id="startButton" class="button button-primary" type="button">
+                开始抽奖
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <p id="setupError" class="error-message" role="alert"></p>
+    </section>
+
+    <section id="drawView" class="draw-view" aria-labelledby="drawTitle">
+      <div class="draw-heading">
+        <div>
+          <span class="eyebrow">Draw In Progress</span>
+          <h1 id="drawTitle">好运正在发生</h1>
+          <p id="drawSubtitle">点击抽奖，揭晓本轮幸运参与者与奖品。</p>
+        </div>
+        <button id="resetButton" class="button button-ghost button-small" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          重新设置
+        </button>
+      </div>
+
+      <div class="draw-layout">
+        <section class="card stage" aria-label="抽奖区域">
+          <div class="stage-stats">
+            <div class="stat"><span>待抽参与者</span><strong id="remainingPeople">0<small>人</small></strong></div>
+            <div class="stat"><span>剩余奖品</span><strong id="remainingPrizes">0<small>份</small></strong></div>
+            <div class="stat"><span>已送出</span><strong id="givenCount">0<small>份</small></strong></div>
+          </div>
+
+          <div class="result-area" aria-live="polite" aria-atomic="true">
+            <div id="nameCard" class="result-card">
+              <span class="result-label">幸运参与者</span>
+              <div id="nameResult" class="result-value placeholder">等待抽取</div>
+              <span id="nameSub" class="result-sub">每个人只有一次机会</span>
+            </div>
+            <span class="result-link" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div id="prizeCard" class="result-card">
+              <span class="result-label">本场奖品</span>
+              <div id="prizeResult" class="result-value placeholder">等待抽取</div>
+              <span id="prizeSub" class="result-sub">确认后才会扣减数量</span>
+            </div>
+          </div>
+
+          <div class="controls">
+            <button id="drawButton" class="button button-primary draw-button" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/></svg>
+              <span id="drawButtonText">抽奖</span>
+            </button>
+            <button id="confirmButton" class="button button-secondary" type="button" disabled>确认送出</button>
+            <button id="redrawButton" class="button button-ghost" type="button" disabled>重抽</button>
+          </div>
+          <p class="rule-hint">重抽不会消耗奖品数量；确认送出后，本轮结果才会计入抽奖记录。</p>
+        </section>
+
+        <aside class="card history-card" aria-labelledby="historyTitle">
+          <div class="history-heading">
+            <h2 id="historyTitle">送出记录</h2>
+            <span id="historyCount" class="history-count">0 条记录</span>
+          </div>
+          <div id="historyList" class="history-list">
+            <div class="history-empty">还没有送出奖品<br>第一份好运，等你揭晓</div>
+          </div>
+          <button id="exportButton" class="button button-ghost button-small history-export" type="button" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            导出 TXT
+          </button>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status"></div>
+  <div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
+
+  <script>
+    const $ = (selector) => document.querySelector(selector);
+    const prizeList = $("#prizeList");
+    const participantInput = $("#participantInput");
+    const setupError = $("#setupError");
+    const state = {
+      participants: [],
+      prizes: [],
+      drawnNames: new Set(),
+      history: [],
+      pending: null,
+      rolling: false,
+      timer: null,
+      toastTimer: null,
+      sequence: 0
+    };
+
+    function createPrizeRow(name = "", quantity = 1) {
+      const row = document.createElement("div");
+      row.className = "prize-row";
+      row.innerHTML = `
+        <input class="prize-name" type="text" maxlength="60" placeholder="例如：机械键盘" aria-label="奖品名称" value="">
+        <input class="prize-quantity" type="number" min="1" max="9999" step="1" aria-label="奖品数量" value="">
+        <button class="icon-button delete-prize" type="button" aria-label="删除奖品">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      `;
+      row.querySelector(".prize-name").value = name;
+      row.querySelector(".prize-quantity").value = quantity;
+      row.querySelector(".delete-prize").addEventListener("click", () => {
+        if (prizeList.children.length === 1) {
+          row.querySelector(".prize-name").value = "";
+          row.querySelector(".prize-quantity").value = 1;
+        } else {
+          row.remove();
+        }
+        updateSetupSummary();
+      });
+      row.querySelectorAll("input").forEach((input) => input.addEventListener("input", updateSetupSummary));
+      prizeList.appendChild(row);
+    }
+
+    function parseParticipants(value) {
+      const names = value.split(/[\n,，;；\t]+/).map((name) => name.trim()).filter(Boolean);
+      return [...new Set(names)];
+    }
+
+    function readPrizes() {
+      const prizes = new Map();
+      let invalid = false;
+      prizeList.querySelectorAll(".prize-row").forEach((row) => {
+        const name = row.querySelector(".prize-name").value.trim();
+        const quantity = Number(row.querySelector(".prize-quantity").value);
+        if (!name || !Number.isInteger(quantity) || quantity < 1 || quantity > 9999) {
+          invalid = true;
+          return;
+        }
+        prizes.set(name, (prizes.get(name) || 0) + quantity);
+      });
+      return { prizes: [...prizes].map(([name, total]) => ({ name, total, remaining: total })), invalid };
+    }
+
+    function updateSetupSummary() {
+      const participants = parseParticipants(participantInput.value);
+      const rawNames = participantInput.value.split(/[\n,，;；\t]+/).map((name) => name.trim()).filter(Boolean);
+      const duplicates = rawNames.length - participants.length;
+      const { prizes } = readPrizes();
+      const units = prizes.reduce((sum, prize) => sum + prize.total, 0);
+      $("#participantCount").textContent = participants.length;
+      $("#prizeTypeCount").textContent = prizes.length;
+      $("#prizeUnitCount").textContent = units;
+
+      const summary = $("#setupSummary");
+      summary.replaceChildren();
+      if (duplicates > 0) {
+        const pill = document.createElement("span");
+        pill.className = "pill warning";
+        pill.innerHTML = `已合并 <strong>${duplicates}</strong> 个重复姓名`;
+        summary.appendChild(pill);
+      }
+      if (participants.length > units && units > 0) {
+        const pill = document.createElement("span");
+        pill.className = "pill warning";
+        pill.textContent = "奖品少于参与人数";
+        summary.appendChild(pill);
+      }
+      if (participants.length > 0 && units > 0) {
+        const pill = document.createElement("span");
+        pill.className = "pill";
+        pill.innerHTML = `最多送出 <strong>${Math.min(participants.length, units)}</strong> 份`;
+        summary.appendChild(pill);
+      }
+      setupError.textContent = "";
+    }
+
+    function startLottery() {
+      const participants = parseParticipants(participantInput.value);
+      const { prizes, invalid } = readPrizes();
+      if (participants.length === 0) {
+        setupError.textContent = "请至少添加一位参与者。";
+        participantInput.focus();
+        return;
+      }
+      if (invalid || prizes.length === 0) {
+        setupError.textContent = "请完整填写奖品名称，并将数量设置为 1 到 9999 之间的整数。";
+        return;
+      }
+
+      state.participants = participants;
+      state.prizes = prizes;
+      state.drawnNames = new Set();
+      state.history = [];
+      state.pending = null;
+      state.rolling = false;
+      state.sequence = 0;
+      clearTimeout(state.toastTimer);
+      $("#toast").classList.remove("show");
+      $("#setupView").style.display = "none";
+      $("#drawView").classList.add("active");
+      renderDraw();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function availableNames() {
+      return state.participants.filter((name) => !state.drawnNames.has(name));
+    }
+
+    function remainingPrizeUnits() {
+      return state.prizes.reduce((sum, prize) => sum + prize.remaining, 0);
+    }
+
+    function randomInt(max) {
+      if (max <= 1) return 0;
+      if (globalThis.crypto?.getRandomValues) {
+        const limit = Math.floor(0x100000000 / max) * max;
+        const buffer = new Uint32Array(1);
+        do {
+          crypto.getRandomValues(buffer);
+        } while (buffer[0] >= limit);
+        return buffer[0] % max;
+      }
+      return Math.floor(Math.random() * max);
+    }
+
+    function pickPrize() {
+      let index = randomInt(remainingPrizeUnits());
+      for (const prize of state.prizes) {
+        if (index < prize.remaining) return prize;
+        index -= prize.remaining;
+      }
+      return null;
+    }
+
+    function beginDraw() {
+      const names = availableNames();
+      if (state.rolling || state.pending || names.length === 0 || remainingPrizeUnits() === 0) return;
+      const result = {
+        name: names[randomInt(names.length)],
+        prize: pickPrize()
+      };
+      rollToResult(result);
+    }
+
+    function redraw() {
+      const names = availableNames();
+      if (state.rolling || !state.pending || names.length === 0 || remainingPrizeUnits() === 0) return;
+      const result = {
+        name: names[randomInt(names.length)],
+        prize: pickPrize()
+      };
+      rollToResult(result);
+    }
+
+    function rollToResult(result) {
+      clearInterval(state.timer);
+      state.rolling = true;
+      state.pending = null;
+      renderDraw();
+      const names = availableNames();
+      const rollingPrizes = state.prizes.filter((prize) => prize.remaining > 0);
+      state.timer = setInterval(() => {
+        const name = names[randomInt(names.length)];
+        const prize = rollingPrizes[randomInt(rollingPrizes.length)];
+        setResultText(name, prize, true);
+      }, 75);
+
+      setTimeout(() => {
+        clearInterval(state.timer);
+        state.timer = null;
+        state.rolling = false;
+        state.pending = result;
+        renderDraw();
+      }, 1150);
+    }
+
+    function setResultText(name, prize, rolling = false) {
+      const nameResult = $("#nameResult");
+      const prizeResult = $("#prizeResult");
+      nameResult.textContent = name;
+      prizeResult.textContent = prize.name;
+      nameResult.className = `result-value${rolling ? " rolling" : ""}`;
+      prizeResult.className = `result-value${rolling ? " rolling" : ""}`;
+      $("#nameCard").classList.toggle("winner", !rolling);
+      $("#prizeCard").classList.toggle("winner", !rolling);
+      $("#nameSub").textContent = rolling ? "正在寻找幸运儿…" : "等待确认送出";
+      $("#prizeSub").textContent = rolling ? "正在挑选奖品…" : `剩余 ${prize.remaining} 份 · 确认后扣减`;
+    }
+
+    function confirmPrize() {
+      const pending = state.pending;
+      if (!pending || state.rolling) return;
+      const prize = state.prizes.find((item) => item.name === pending.prize.name);
+      if (!prize || prize.remaining < 1 || state.drawnNames.has(pending.name)) {
+        state.pending = null;
+        renderDraw();
+        showToast("当前名额已变化，请重新抽奖。");
+        return;
+      }
+
+      prize.remaining -= 1;
+      state.drawnNames.add(pending.name);
+      state.history.unshift({
+        id: ++state.sequence,
+        name: pending.name,
+        prize: prize.name,
+        time: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false })
+      });
+      state.pending = null;
+      renderDraw();
+      launchConfetti();
+      showToast(`已确认：${pending.name} 获得「${prize.name}」`);
+      const remainingNames = availableNames().length;
+      const remainingUnits = remainingPrizeUnits();
+      if (remainingNames === 0 || remainingUnits === 0) {
+        if (remainingNames === 0 && remainingUnits === 0) {
+          $("#drawSubtitle").textContent = "本轮抽奖已结束，所有参与者与奖品均已抽完。";
+        } else if (remainingNames === 0) {
+          $("#drawSubtitle").textContent = "所有参与者均已抽中，本轮抽奖结束。";
+        } else {
+          $("#drawSubtitle").textContent = "奖品已全部送出，本轮抽奖结束。";
+        }
+      }
+    }
+
+    function renderDraw() {
+      const names = availableNames();
+      const units = remainingPrizeUnits();
+      const noNames = names.length === 0;
+      const noPrizes = units === 0;
+      const finished = noNames || noPrizes;
+      $("#remainingPeople").innerHTML = `${names.length}<small>人</small>`;
+      $("#remainingPrizes").innerHTML = `${units}<small>份</small>`;
+      $("#givenCount").innerHTML = `${state.history.length}<small>份</small>`;
+      $("#historyCount").textContent = `${state.history.length} 条记录`;
+
+      const drawButton = $("#drawButton");
+      const confirmButton = $("#confirmButton");
+      const redrawButton = $("#redrawButton");
+      drawButton.disabled = state.rolling || Boolean(state.pending) || finished;
+      confirmButton.disabled = state.rolling || !state.pending;
+      redrawButton.disabled = state.rolling || !state.pending;
+      $("#resetButton").disabled = state.rolling;
+      $("#drawButtonText").textContent = state.rolling ? "抽取中…" : finished ? "抽奖结束" : state.pending ? "等待确认" : "抽奖";
+
+      if (state.rolling) {
+        $("#nameResult").textContent = "抽取中";
+        $("#prizeResult").textContent = "抽取中";
+        $("#nameResult").className = "result-value placeholder rolling";
+        $("#prizeResult").className = "result-value placeholder rolling";
+        $("#nameCard").classList.remove("winner");
+        $("#prizeCard").classList.remove("winner");
+        $("#nameSub").textContent = "正在寻找幸运儿…";
+        $("#prizeSub").textContent = "正在挑选奖品…";
+      } else if (state.pending) {
+        setResultText(state.pending.name, state.pending.prize);
+      } else {
+        $("#nameResult").textContent = noNames ? "全部抽完" : "本轮结束";
+        $("#prizeResult").textContent = noPrizes ? "全部送出" : "奖品剩余";
+        $("#nameResult").className = "result-value placeholder";
+        $("#prizeResult").className = "result-value placeholder";
+        $("#nameCard").classList.remove("winner");
+        $("#prizeCard").classList.remove("winner");
+        $("#nameSub").textContent = noNames ? "所有参与者均已抽中" : "感谢参与";
+        $("#prizeSub").textContent = noPrizes ? "本轮奖品已全部送出" : `还有 ${units} 份奖品未送出`;
+      }
+
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const list = $("#historyList");
+      $("#exportButton").disabled = state.history.length === 0;
+      list.replaceChildren();
+      if (state.history.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "history-empty";
+        empty.innerHTML = "还没有送出奖品<br>第一份好运，等你揭晓";
+        list.appendChild(empty);
+        return;
+      }
+      state.history.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "history-item";
+        const index = document.createElement("span");
+        index.className = "history-index";
+        index.textContent = String(state.history.length - item.id + 1).padStart(2, "0");
+        const content = document.createElement("div");
+        const name = document.createElement("div");
+        name.className = "history-name";
+        name.textContent = item.name;
+        const prize = document.createElement("div");
+        prize.className = "history-prize";
+        prize.textContent = `获得：${item.prize}`;
+        const time = document.createElement("div");
+        time.className = "history-time";
+        time.textContent = item.time;
+        content.append(name, prize, time);
+        row.append(index, content);
+        list.appendChild(row);
+      });
+    }
+
+    function formatDateTime(date) {
+      const pad = (value) => String(value).padStart(2, "0");
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+    }
+
+    function buildExportContent() {
+      const records = [...state.history].sort((a, b) => a.id - b.id);
+      return [
+        "幸运抽奖结果",
+        `导出时间：${formatDateTime(new Date())}`,
+        `送出数量：${records.length} 份`,
+        "----------------------------------------",
+        "序号\t中奖者\t奖品\t抽奖时间",
+        ...records.map((item, index) => `${String(index + 1).padStart(2, "0")}\t${item.name}\t${item.prize}\t${item.time}`)
+      ].join("\r\n");
+    }
+
+    function exportResults() {
+      if (state.history.length === 0) return;
+      const blob = new Blob(["\uFEFF", buildExportContent()], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `抽奖结果_${formatDateTime(new Date()).replace(/[-: ]/g, "")}.txt`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("抽奖结果已导出为 TXT 文件。");
+    }
+
+    function showToast(message) {
+      const toast = $("#toast");
+      clearTimeout(state.toastTimer);
+      toast.textContent = message;
+      toast.classList.add("show");
+      state.toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    function launchConfetti() {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const layer = $("#confettiLayer");
+      const colors = ["#f6c85f", "#ffe19a", "#65d6a6", "#8e83ff", "#ff8585"];
+      for (let i = 0; i < 42; i += 1) {
+        const piece = document.createElement("span");
+        piece.className = "confetti-piece";
+        piece.style.setProperty("--x", `${Math.random() * 100}%`);
+        piece.style.setProperty("--size", `${6 + Math.random() * 7}px`);
+        piece.style.setProperty("--color", colors[randomInt(colors.length)]);
+        piece.style.setProperty("--duration", `${1.7 + Math.random() * 1.1}s`);
+        piece.style.setProperty("--delay", `${Math.random() * 0.35}s`);
+        piece.style.setProperty("--drift", `${-100 + Math.random() * 200}px`);
+        piece.style.setProperty("--spin", `${360 + Math.random() * 720}deg`);
+        layer.appendChild(piece);
+        setTimeout(() => piece.remove(), 3400);
+      }
+    }
+
+    function resetLottery() {
+      if (state.rolling) return;
+      const hasProgress = state.history.length > 0 || Boolean(state.pending);
+      if (hasProgress && !window.confirm("重新设置会清空本轮抽奖记录，确定继续吗？")) return;
+      clearInterval(state.timer);
+      state.timer = null;
+      state.rolling = false;
+      state.pending = null;
+      state.history = [];
+      state.drawnNames = new Set();
+      state.sequence = 0;
+      clearTimeout(state.toastTimer);
+      $("#toast").classList.remove("show");
+      $("#drawView").classList.remove("active");
+      $("#setupView").style.display = "";
+      setupError.textContent = "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    $("#addPrizeButton").addEventListener("click", () => {
+      createPrizeRow();
+      updateSetupSummary();
+      prizeList.lastElementChild.querySelector(".prize-name").focus();
+    });
+    $("#loadExampleButton").addEventListener("click", () => {
+      prizeList.replaceChildren();
+      createPrizeRow("机械键盘", 2);
+      createPrizeRow("蓝牙耳机", 3);
+      createPrizeRow("定制水杯", 5);
+      participantInput.value = "张三\n李四\n王五\n赵六\n钱七\n孙八\n周九\n吴十\n郑十一\n王十二\n冯十三\n陈十四\n褚十五\n卫十六\n蒋十七\n沈十八\n韩十九\n杨二十";
+      updateSetupSummary();
+    });
+    participantInput.addEventListener("input", updateSetupSummary);
+    $("#startButton").addEventListener("click", startLottery);
+    $("#drawButton").addEventListener("click", beginDraw);
+    $("#confirmButton").addEventListener("click", confirmPrize);
+    $("#redrawButton").addEventListener("click", redraw);
+    $("#resetButton").addEventListener("click", resetLottery);
+    $("#exportButton").addEventListener("click", exportResults);
+
+    createPrizeRow();
+    createPrizeRow();
+    updateSetupSummary();
+  </script>
+</body>
+</html>
