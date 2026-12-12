@@ -6,37 +6,16 @@ from collections import Counter
 from pathlib import Path
 
 
-def resolve_path(value, base):
-    path = Path(value).expanduser()
-    if not path.is_absolute():
-        path = base / path
-    return path.resolve()
-
-
 def main():
-    script_dir = Path(__file__).resolve().parent
     parser = argparse.ArgumentParser(description="生成 2026 SMUPC Resolver 事件流")
-    parser.add_argument("--config", default=str(script_dir / "args_2026.json"), help="配置文件路径")
-    parser.add_argument("--input", help="原始 event feed 路径，覆盖配置文件")
-    parser.add_argument("--output", help="输出 event feed 路径，覆盖配置文件")
+    parser.add_argument("--input", required=True, help="原始 event feed 路径")
+    parser.add_argument("--output", required=True, help="输出 event feed 路径")
+    parser.add_argument("--skip", action="append", default=[], help="需要排除的选手显示名，可重复指定")
     args = parser.parse_args()
 
-    config_path = Path(args.config).expanduser().resolve()
-    with config_path.open(encoding="utf-8") as f:
-        config = json.load(f)
-
-    config_dir = config_path.parent
-    raw_event_feed_path = (
-        resolve_path(args.input, Path.cwd())
-        if args.input
-        else resolve_path(config["raw-event-feed"], config_dir)
-    )
-    new_event_feed_path = (
-        resolve_path(args.output, Path.cwd())
-        if args.output
-        else resolve_path(config["new-event-feed"], config_dir)
-    )
-    skip = set(config.get("skip", []))
+    raw_event_feed_path = Path(args.input).expanduser().resolve()
+    new_event_feed_path = Path(args.output).expanduser().resolve()
+    skip = set(args.skip)
 
     with raw_event_feed_path.open(encoding="utf-8") as f:
         raw_event_feed = [json.loads(line) for line in f if line.strip()]

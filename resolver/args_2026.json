@@ -1,5 +1,0 @@
-{
-  "raw-event-feed": "test_2026/raw/event-feed.ndjson",
-  "new-event-feed": "cdp_2026/event-feed.ndjson",
-  "skip": []
-}

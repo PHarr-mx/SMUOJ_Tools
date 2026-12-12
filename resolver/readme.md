@@ -57,7 +57,7 @@ python .\fix_resolver_2026.py --input .\test_2026\raw\event-feed.ndjson --output
 组织：7
 ```
 
-> `args_2026.json` 默认输出到 `cdp_2026/event-feed.ndjson`。上面的命令通过 `--output` 将测试结果单独输出到 `test_2026/event-feed.ndjson`，不会修改正式输出路径。
+> 上面的命令将测试结果单独输出到 `test_2026/event-feed.ndjson`；正式使用时将 `--output` 改为实际输出路径即可。
 
 #### 3. 启动 Resolver
 
@@ -111,11 +111,11 @@ Done resolving
 test_2026/raw/event-feed.ndjson
 ```
 
-`test_2026/raw/` 中保存的是去年下载的原始 event feed，方便对照查看。然后在 `args_2026.json` 中配置：
+`test_2026/raw/` 中保存的是去年下载的原始 event feed，方便对照查看。脚本需要显式指定输入和输出路径：
 
-- `raw-event-feed`：原始事件流路径
-- `new-event-feed`：输出事件流路径
-- `skip`：需要排除的选手显示名
+- `--input`：原始事件流路径，必填
+- `--output`：输出事件流路径，必填
+- `--skip`：需要排除的选手显示名，可选，可重复指定
 
 脚本会保留原始 event feed 中的 `organizations` 和每个队伍的 `organization_id`，直接显示原始组织名称（班级或专业），不再单独维护专业映射。
 
@@ -131,13 +131,17 @@ Windows 使用：
 python fix_resolver_2026.py --input test_2026\raw\event-feed.ndjson --output cdp_2026\event-feed.ndjson
 ```
 
-也可以只修改 `args_2026.json` 后直接运行：
+如需排除选手，可以重复传入 `--skip`：
 
 ```bash
-python3 fix_resolver_2026.py
+python3 fix_resolver_2026.py \
+  --input test_2026/raw/event-feed.ndjson \
+  --output cdp_2026/event-feed.ndjson \
+  --skip "选手A" \
+  --skip "选手B"
 ```
 
-命令行中的 `--input`、`--output` 会覆盖配置文件；命令行相对路径基于当前工作目录，配置文件中的相对路径基于配置文件所在目录。
+命令行中的相对路径基于当前工作目录。
 
 ### 2. 使用生成的数据
 

@@ -1,5 +1,7 @@
 resolver/out.txt
 resolver/logs
+logs/
+register_script/users_2026*.tsv
 resolver/log.txt
 log.txt
 resolver_20251220.zip
