@@ -201,6 +201,75 @@ Expand-Archive .\cdp.zip -DestinationPath .
 .\resolver.bat .\cdp
 ```
 
+### 4. 参数速查表
+
+#### `fix_resolver_2026.py`
+
+| 参数 | 说明 | 示例 |
+|---|---|---|
+| `--input` | 原始 event feed 路径，必填 | `--input test_2026/raw/event-feed.ndjson` |
+| `--output` | 输出 event feed 路径，必填 | `--output test_2026/event-feed.ndjson` |
+| `--skip` | 排除指定显示名的选手，可重复指定 | `--skip "选手A" --skip "选手B"` |
+
+#### Resolver 启动脚本
+
+| 参数 | 说明 | 示例 |
+|---|---|---|
+| 数据源（位置参数） | event feed 文件、CDP 目录或 Contest API 地址 | `.\resolver.bat .\test_2026\event-feed.ndjson` |
+| `--speed <factor>` | 滚榜速度倍率；`<1` 减速，`>1` 加速 | `--speed 1.3` |
+| `--info` | 显示每个待处理提交的附加信息 | `--info` |
+| `--singleStep [startRow]` | 单步模式；可指定从某一行开始 | `--singleStep` |
+| `--rowDisplayOffset <num>` | 将奖牌获得者显示区域上移若干行 | `--rowDisplayOffset 4` |
+| `--display <num>` | 指定全屏显示器编号 | `--display 2` |
+| `--display_name <template>` | 自定义队伍名称显示格式 | `--display_name "{team.name} ({org.name})"` |
+| `--test` | 允许对未完成的比赛运行 Resolver | `--test` |
+| `--pause <num>` | 从指定暂停点启动，便于测试 | `--pause 3` |
+| `--light` | 启用浅色模式 | `--light` |
+| `--file <file>` | 从文件加载命令行选项 | `--file options.txt` |
+| `--help` | 显示 Resolver 帮助信息 | `--help` |
+
+> 运行时也可以按 `+` / `-` 临时加速或减速，按 `i` 切换附加信息。
+
+#### 常用滚榜控制示例
+
+**自动滚榜，1.3 倍速**
+
+`--speed 1.3` 表示以 1.3 倍速自动解析；`0.5` 为半速，`2` 为两倍速。
+
+macOS：
+
+```bash
+./resolver_macos.sh test_2026/event-feed.ndjson --speed 1.3
+```
+
+Windows PowerShell：
+
+```powershell
+.\resolver.bat .\test_2026\event-feed.ndjson --speed 1.3
+```
+
+**单步模式**
+
+添加 `--singleStep` 后，Resolver 不会自动连续解析全部提交，而是每按一次空格或 `f` 推进一步；按 `r` 或 `b` 后退一步。
+
+macOS：
+
+```bash
+./resolver_macos.sh test_2026/event-feed.ndjson --singleStep
+```
+
+Windows PowerShell：
+
+```powershell
+.\resolver.bat .\test_2026\event-feed.ndjson --singleStep
+```
+
+如需从第 10 行开始单步：
+
+```powershell
+.\resolver.bat .\test_2026\event-feed.ndjson --singleStep 10
+```
+
 ## event-feed 分析
 
 event-feed 有以下类型
