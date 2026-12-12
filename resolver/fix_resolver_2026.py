@@ -46,6 +46,9 @@ def main():
     with raw_event_feed_path.open(encoding="utf-8") as f:
         raw_event_feed = [json.loads(line) for line in f if line.strip()]
 
+    language_ids = {row["id"] for row in raw_event_feed if row.get("type") == "languages"}
+    language_aliases = {"cc": "cpp", "py": "python3"}
+
     kept_team_names = []
     for row in raw_event_feed:
         if row.get("type") != "teams":
@@ -69,10 +72,18 @@ def main():
     official_teams_count = {}
     submissions_dict = {}
     judgements_dict = {}
+    invalid_language_ids = set()
 
     for row in raw_event_feed:
         row_type = row.get("type")
-        if row_type in ["judgement-types", "state", "languages", "contest", "problems"]:
+        if row_type == "state":
+            state_data = row["data"]
+            if state_data.get("finalized") and not state_data.get("end_of_updates"):
+                state_data["end_of_updates"] = state_data["finalized"]
+            new_event_feed.append(row)
+            continue
+
+        if row_type in ["judgement-types", "languages", "contest", "problems"]:
             new_event_feed.append(row)
             continue
 
@@ -94,7 +105,7 @@ def main():
                 official_teams_count[row["id"]] = {"solved": 0, "penalty": 0}
 
             data["photo"] = []
-            data["logo"] = []
+            data.pop("logo", None)
             new_event_feed.append(row)
             continue
 
@@ -103,9 +114,18 @@ def main():
 
         if row_type == "judgements":
             judgements_dict[row["data"]["submission_id"]] = row["data"]["judgement_type_id"]
+            new_event_feed.append(row)
             continue
 
         if row_type == "submissions":
+            language_id = row["data"].get("language_id")
+            if language_id not in language_ids:
+                mapped_language_id = language_aliases.get(language_id)
+                if mapped_language_id in language_ids:
+                    row["data"]["language_id"] = mapped_language_id
+                else:
+                    invalid_language_ids.add(language_id)
+            new_event_feed.append(row)
             hh, mm, ss = row["data"]["contest_time"].split(":")
             ss = ss.split(".")[0]
             timestamp = int(hh) * 3600 + int(mm) * 60 + int(ss)
@@ -115,6 +135,9 @@ def main():
                 "timestamp": timestamp,
             })
             continue
+
+    if invalid_language_ids:
+        raise ValueError("以下提交语言未在 languages 中声明：" + "、".join(sorted(map(str, invalid_language_ids))))
 
     for submission_key, submission_values in submissions_dict.items():
         team_id, _ = submission_key.split(",")
@@ -127,7 +150,7 @@ def main():
                 official_teams_count[team_id]["solved"] += 1
                 official_teams_count[team_id]["penalty"] += submission["timestamp"]
                 break
-            if judgement in ["CE", "SE", "IGNORE", "UNKNOWN"]:
+            if judgement in ["CE", "SE", "IGN", "IGNORE", "UNKNOWN"]:
                 continue
             official_teams_count[team_id]["penalty"] += 20 * 60
 

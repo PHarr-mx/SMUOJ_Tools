@@ -8,12 +8,5 @@
 set -e
 
 export LIBDIR=$( dirname "$0" )/lib
-UNAME=$( uname  -s )
 
-# macOS specific JVM options for SWT applications
-vmoptions=
-if [[ "$UNAME" = "Darwin" ]]; then
-    vmoptions="-XstartOnFirstThread"
-fi
-
-java $vmoptions -Xmx4096m -cp "$LIBDIR/*" org.icpc.tools.resolver.Resolver "$@"
+java -Xmx4096m -cp "$LIBDIR/*" org.icpc.tools.resolver.Resolver "$@"
